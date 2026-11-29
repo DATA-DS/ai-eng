@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with Claude — Interactive Beginner's Guide</title>
+<style>
+:root{--bg:#faf9f5;--card:#fff;--ink:#1f1e1d;--mute:#6b6a68;--line:#e6e3da;--accent:#c96442;--accent2:#2f6f8f;--good:#2e7d4f;--bad:#b3392f;--code:#f1efe8;--warn:#b7791f}
+[data-theme=dark]{--bg:#1c1b19;--card:#262522;--ink:#ece9e2;--mute:#a09d96;--line:#3a3834;--accent:#e08a69;--accent2:#6bb0d0;--good:#59b883;--bad:#e5766c;--code:#312f2b;--warn:#e0b04f}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.65 system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+nav{position:fixed;top:0;left:0;bottom:0;width:260px;background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:16px}
+nav h1{font-size:17px;margin:0 0 4px}
+nav a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+nav a:hover{background:var(--code)}nav a.active{background:var(--accent);color:#fff}
+nav a .tick{margin-left:auto;color:var(--good);font-weight:700}
+nav a.active .tick{color:#fff}
+.bar{height:8px;background:var(--line);border-radius:6px;margin:8px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--good);transition:width .4s}
+main{margin-left:260px;max-width:960px;padding:28px 36px 120px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 30px;margin-bottom:28px}
+h2{margin:0 0 6px;font-size:26px}h3{margin:24px 0 8px;font-size:18px}
+.lead{color:var(--mute);margin-top:0}
+.tag{display:inline-block;background:var(--accent);color:#fff;border-radius:20px;padding:1px 10px;font-size:12px;margin-right:6px}
+code,pre{font-family:Consolas,monospace;background:var(--code);border-radius:6px}
+code{padding:1px 6px;font-size:.9em}
+pre{padding:12px 14px;overflow:auto;white-space:pre-wrap;font-size:14px;margin:8px 0;position:relative}
+.callout{border-left:4px solid var(--accent2);background:var(--code);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+.callout.warn{border-color:var(--warn)}.callout.good{border-color:var(--good)}.callout.bad{border-color:var(--bad)}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:8px}
+button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:260px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.box.good{border-color:var(--good)}.box.bad{border-color:var(--bad)}
+.box h4{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.box.good h4{color:var(--good)}.box.bad h4{color:var(--bad)}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:2px 8px}
+textarea,input[type=text]{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:60px;resize:vertical}
+label{font-weight:600;font-size:14px;display:block;margin-top:10px}
+label small{font-weight:400;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink)}
+svg .b{fill:var(--card);stroke:var(--accent2);stroke-width:2}
+svg .a{fill:var(--accent);stroke:none}svg .a+text,svg text.w{fill:#fff}
+svg .g{fill:var(--card);stroke:var(--good);stroke-width:2}
+svg .r{fill:var(--card);stroke:var(--bad);stroke-width:2}
+svg line,svg path.ln{stroke:var(--mute);stroke-width:2;fill:none}
+.meter{height:26px;background:var(--line);border-radius:14px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;width:0;background:var(--good);transition:all .3s}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--code)}
+.q{margin:14px 0}.q button{display:block;width:100%;text-align:left;margin:5px 0}
+.q button.ok{background:var(--good);color:#fff;border-color:var(--good)}.q button.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.chat{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.msg{padding:9px 13px;border-radius:12px;max-width:88%;white-space:pre-wrap;font-size:15px}
+.msg.u{align-self:flex-end;background:var(--accent);color:#fff}.msg.c{align-self:flex-start;background:var(--code)}
+.step{counter-increment:s;padding-left:38px;position:relative;margin:10px 0}
+.step:before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:14px}
+.steps{counter-reset:s}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+@media(max-width:860px){nav{position:static;width:auto;border:0;border-bottom:1px solid var(--line)}main{margin:0;padding:16px}}
+</style>
+</head>
+<body>
+<nav id="nav">
+  <h1>🎓 Claude Beginner's Guide</h1>
+  <div style="font-size:12px;color:var(--mute)"><span id="pct">0</span>% complete — click “Mark done” at the end of each section</div>
+  <div class="bar"><i id="barfill"></i></div>
+</nav>
+
+<main>
+<div class="top"><div><span class="tag">Interactive</span><span style="color:var(--mute)">No experience needed. Read top to bottom.</span></div>
+<button onclick="toggleTheme()">🌓 Theme</button></div>
+
+<!-- 1 -->
+<section id="s1" data-title="1. What is Claude?">
+<h2>1. What is Claude? (the mental model)</h2>
+<p class="lead">Start here — everything else gets easier once this clicks.</p>
+<p>Claude is an AI assistant made by Anthropic. You write a message in plain English (a <b>prompt</b>), and Claude writes a reply. It can write, explain, summarise, analyse, brainstorm, and — in <b>Claude Code</b> — read and edit files in your project and run commands.</p>
+<div class="callout good"><b>Best mental model:</b> Treat Claude like a <i>very fast, very well-read new colleague who knows nothing about your situation</i>. It is smart, but it cannot read your mind and has not seen your project until you show it.</div>
+<div class="row">
+<div class="box good"><h4>Claude is great at</h4>Drafting &amp; rewriting text · explaining code/concepts · summarising long documents · finding bugs · writing tests · brainstorming · converting formats · repetitive edits</div>
+<div class="box bad"><h4>Be careful with</h4>Exact facts/numbers from memory · very recent events · private info it was never given · anything where being wrong is costly and you don't check</div>
+</div>
+<h3>Try it: which task suits Claude?</h3>
+<div id="q-suit" class="q"></div>
+<button class="primary" onclick="done('s1')">Mark done ✓</button>
+</section>
+
+<!-- 2 -->
+<section id="s2" data-title="2. How it works">
+<h2>2. How a conversation works</h2>
+<p class="lead">Three ideas: prompt → context → response.</p>
+<svg viewBox="0 0 800 210" width="100%" role="img" aria-label="Flow: you write a prompt, Claude reads the whole context, then replies">
+  <rect class="b" x="10" y="60" width="150" height="80" rx="12"/><text x="85" y="95" text-anchor="middle" font-weight="700">You</text><text x="85" y="118" text-anchor="middle" font-size="13">write a prompt</text>
+  <line x1="160" y1="100" x2="230" y2="100"/><polygon points="230,94 242,100 230,106" fill="var(--mute)"/>
+  <rect class="b" x="242" y="20" width="310" height="160" rx="12" stroke-dasharray="6 4"/>
+  <text x="397" y="44" text-anchor="middle" font-weight="700">Context window (Claude's “desk”)</text>
+  <rect class="g" x="258" y="58" width="130" height="30" rx="6"/><text x="323" y="78" text-anchor="middle" font-size="12">Your messages</text>
+  <rect class="g" x="406" y="58" width="130" height="30" rx="6"/><text x="471" y="78" text-anchor="middle" font-size="12">Claude's replies</text>
+  <rect class="g" x="258" y="98" width="130" height="30" rx="6"/><text x="323" y="118" text-anchor="middle" font-size="12">Pasted files/docs</text>
+  <rect class="g" x="406" y="98" width="130" height="30" rx="6"/><text x="471" y="118" text-anchor="middle" font-size="12">Instructions (CLAUDE.md)</text>
+  <text x="397" y="158" text-anchor="middle" font-size="12" fill="var(--mute)">Only what is on the desk is “known”. Desk size is limited.</text>
+  <line x1="552" y1="100" x2="622" y2="100"/><polygon points="622,94 634,100 622,106" fill="var(--mute)"/>
+  <rect class="b" x="634" y="60" width="150" height="80" rx="12"/><text x="709" y="95" text-anchor="middle" font-weight="700">Claude</text><text x="709" y="118" text-anchor="middle" font-size="13">writes a reply</text>
+</svg>
+<h3>The 3 facts that explain 90% of surprises</h3>
+<div class="steps">
+<div class="step"><b>Claude only knows what is in the conversation.</b> It doesn't remember yesterday's chat, and it can't see your screen. If it needs something, show it.</div>
+<div class="step"><b>Every reply re-reads the whole conversation.</b> Long chats get slower, costlier and less focused (see section 6).</div>
+<div class="step"><b>Claude predicts likely text — it can sound confident and still be wrong.</b> Always verify important things (section 9).</div>
+</div>
+<h3>Vocabulary (click to reveal)</h3>
+<details><summary>Prompt</summary>The message you send. Better prompt → better answer.</details>
+<details><summary>Token</summary>A chunk of text (~¾ of a word). Limits and costs are measured in tokens.</details>
+<details><summary>Context window</summary>The maximum amount of text (your messages + replies + files) Claude can consider at once.</details>
+<details><summary>Model (Opus / Sonnet / Haiku)</summary>Different “sizes”. Larger = smarter but slower/costlier; smaller = faster/cheaper. Start with the default; switch up only for hard problems.</details>
+<details><summary>Hallucination</summary>When Claude states something plausible but false (e.g. an invented function name or citation).</details>
+<button class="primary" onclick="done('s2')">Mark done ✓</button>
+</section>
+
+<!-- 3 -->
+<section id="s3" data-title="3. Anatomy of a good prompt">
+<h2>3. Anatomy of a good prompt</h2>
+<p class="lead">Use the five-part recipe: <b>Goal · Context · Constraints · Format · Example</b>.</p>
+<svg viewBox="0 0 800 130" width="100%">
+  <g font-size="14" text-anchor="middle">
+  <rect class="b" x="5" y="30" width="146" height="70" rx="10"/><text x="78" y="62" font-weight="700">1 Goal</text><text x="78" y="82" font-size="12">What do you want?</text>
+  <rect class="b" x="164" y="30" width="146" height="70" rx="10"/><text x="237" y="62" font-weight="700">2 Context</text><text x="237" y="82" font-size="12">Background / who for</text>
+  <rect class="b" x="323" y="30" width="146" height="70" rx="10"/><text x="396" y="62" font-weight="700">3 Constraints</text><text x="396" y="82" font-size="12">Rules, limits, don'ts</text>
+  <rect class="b" x="482" y="30" width="146" height="70" rx="10"/><text x="555" y="62" font-weight="700">4 Format</text><text x="555" y="82" font-size="12">Table? bullets? length?</text>
+  <rect class="b" x="641" y="30" width="146" height="70" rx="10"/><text x="714" y="62" font-weight="700">5 Example</text><text x="714" y="82" font-size="12">Show what “good” is</text>
+  </g></svg>
+<h3>🛠 Prompt builder — fill in what you can</h3>
+<label>1. Goal <small>(what should Claude do?)</small></label><input type="text" id="pb-goal" placeholder="Write an email asking my manager for a deadline extension">
+<label>2. Context <small>(background, audience, what you've tried)</small></label><textarea id="pb-ctx" placeholder="Project X is delayed 3 days because the vendor data arrived late. My manager prefers short emails."></textarea>
+<label>3. Constraints <small>(must / must not)</small></label><input type="text" id="pb-con" placeholder="Polite, no blaming the vendor, under 120 words">
+<label>4. Output format</label><input type="text" id="pb-fmt" placeholder="Subject line + 3 short paragraphs">
+<label>5. Example <small>(optional)</small></label><input type="text" id="pb-ex" placeholder="Tone like: 'Hi Sam, quick heads-up on…'">
+<pre id="pb-out" style="margin-top:14px"><button class="copy" onclick="copyEl('pb-out')">Copy</button><span id="pb-txt">Your prompt will appear here…</span></pre>
+<div id="pb-score" style="font-size:14px;color:var(--mute)"></div>
+<button onclick="pbFill()">Fill with example</button>
+<h3>Bad → good, side by side</h3>
+<div class="tabs" id="bg-tabs"></div>
+<div class="row" id="bg-view"></div>
+<button class="primary" onclick="done('s3')">Mark done ✓</button>
+</section>
+
+<!-- 4 -->
+<section id="s4" data-title="4. Power techniques">
+<h2>4. Power techniques (with examples)</h2>
+<p class="lead">Click a technique to see a before/after.</p>
+<div class="tabs" id="tech-tabs"></div>
+<div id="tech-view"></div>
+<button class="primary" onclick="done('s4')">Mark done ✓</button>
+</section>
+
+<!-- 5 -->
+<section id="s5" data-title="5. The conversation loop">
+<h2>5. The iterate loop — don't expect perfection on try #1</h2>
+<p class="lead">Great results come from a short conversation, not one giant prompt.</p>
+<svg viewBox="0 0 800 190" width="100%">
+  <g text-anchor="middle" font-size="14">
+  <rect class="b" x="10" y="60" width="140" height="60" rx="10"/><text x="80" y="95" font-weight="700">Ask</text>
+  <rect class="b" x="200" y="60" width="140" height="60" rx="10"/><text x="270" y="95" font-weight="700">Read reply</text>
+  <rect class="b" x="390" y="60" width="140" height="60" rx="10"/><text x="460" y="88" font-weight="700">Check</text><text x="460" y="106" font-size="11">right? complete?</text>
+  <rect class="g" x="640" y="60" width="140" height="60" rx="10"/><text x="710" y="95" font-weight="700">Use it ✓</text>
+  <rect class="r" x="390" y="140" width="140" height="40" rx="10"/><text x="460" y="165" font-size="13">Give feedback</text>
+  <line x1="150" y1="90" x2="198" y2="90"/><line x1="340" y1="90" x2="388" y2="90"/><line x1="530" y1="90" x2="638" y2="90"/><text x="585" y="82" font-size="12">good</text>
+  <path class="ln" d="M460 120 V138"/><path class="ln" d="M390 160 H80 V122"/><text x="250" y="152" font-size="12">not quite → say what to change</text>
+  </g></svg>
+<h3>Simulated example — refining a result</h3>
+<div class="chat" id="sim-chat"></div>
+<button onclick="simNext()" id="sim-btn" class="primary">Next message ▶</button> <button onclick="simReset()">Reset</button>
+<h3>Good feedback phrases</h3>
+<table><tr><th>Instead of…</th><th>Say…</th></tr>
+<tr><td>“That's wrong.”</td><td>“The total in row 3 should be 1,240, not 1,204. Please recheck the sum.”</td></tr>
+<tr><td>“Make it better.”</td><td>“Make it shorter (max 80 words) and more casual.”</td></tr>
+<tr><td>“I don't like it.”</td><td>“Keep paragraph 1, but rewrite paragraph 2 to focus on cost savings.”</td></tr></table>
+<button class="primary" onclick="done('s5')">Mark done ✓</button>
+</section>
+
+<!-- 6 -->
+<section id="s6" data-title="6. Managing long chats">
+<h2>6. Managing context: when to start fresh</h2>
+<p class="lead">Think of the context window as a desk. A cluttered desk = confused Claude.</p>
+<p>Drag the slider to simulate how full the desk gets during a long chat:</p>
+<input type="range" id="ctx-range" min="0" max="100" value="20" style="width:100%" oninput="ctxUpd()">
+<div class="meter"><i id="ctx-fill"></i></div>
+<div id="ctx-msg" class="callout"></div>
+<h3>Rules of thumb</h3>
+<table>
+<tr><th>Situation</th><th>Do this</th></tr>
+<tr><td>Starting a <b>different</b> task</td><td>Start a <b>new chat</b> (in Claude Code: <code>/clear</code>)</td></tr>
+<tr><td>Same task, but chat is getting long</td><td>Ask Claude to summarise, or use <code>/compact</code> in Claude Code</td></tr>
+<tr><td>Claude keeps repeating the same mistake</td><td>Start fresh with a better first prompt that includes what you learned</td></tr>
+<tr><td>Want to continue yesterday's session</td><td><code>/resume</code> in Claude Code</td></tr>
+</table>
+<h3>Handover prompt (copy it)</h3>
+<pre id="handover"><button class="copy" onclick="copyEl('handover')">Copy</button>Summarise this conversation so I can paste it into a new chat: the goal, decisions made, current state, and the next 3 steps. Keep it under 200 words.</pre>
+<button class="primary" onclick="done('s6')">Mark done ✓</button>
+</section>
+
+<!-- 7 -->
+<section id="s7" data-title="7. Claude Code in VS Code">
+<h2>7. Claude Code (what you're using in VS Code)</h2>
+<p class="lead">Same Claude, but it can <b>see your project files</b> and <b>take actions</b>.</p>
+<svg viewBox="0 0 800 200" width="100%">
+  <g text-anchor="middle" font-size="14">
+  <rect class="b" x="10" y="70" width="130" height="60" rx="10"/><text x="75" y="106" font-weight="700">You</text>
+  <rect class="a" x="230" y="55" width="160" height="90" rx="12"/><text x="310" y="95" font-weight="700" class="w">Claude Code</text><text x="310" y="118" class="w" font-size="12">plans · acts · reports</text>
+  <rect class="g" x="520" y="10" width="140" height="44" rx="10"/><text x="590" y="37">Read files</text>
+  <rect class="g" x="520" y="78" width="140" height="44" rx="10"/><text x="590" y="105">Edit files</text>
+  <rect class="g" x="520" y="146" width="140" height="44" rx="10"/><text x="590" y="173">Run commands</text>
+  <line x1="140" y1="100" x2="228" y2="100"/><line x1="390" y1="85" x2="518" y2="32"/><line x1="390" y1="100" x2="518" y2="100"/><line x1="390" y1="115" x2="518" y2="168"/>
+  <text x="700" y="105" font-size="12" fill="var(--mute)">ask permission →</text>
+  </g></svg>
+<h3>Essential controls</h3>
+<table>
+<tr><th>What</th><th>How</th><th>Why</th></tr>
+<tr><td>Point at a file</td><td>Type <code>@</code> then the file name</td><td>Claude reads exactly the right file</td></tr>
+<tr><td>Select code in the editor</td><td>Highlight it, then ask</td><td>Claude sees your selection automatically</td></tr>
+<tr><td>Stop Claude</td><td><code>Esc</code></td><td>Interrupt if it heads the wrong way</td></tr>
+<tr><td>Plan first, no edits</td><td><b>Plan mode</b> (<code>Shift+Tab</code> cycles modes)</td><td>Review the plan before anything changes</td></tr>
+<tr><td>Run a command</td><td><code>/</code> shows all slash commands</td><td>Discover features</td></tr>
+<tr><td>Wipe the conversation</td><td><code>/clear</code></td><td>Fresh start between tasks</td></tr>
+<tr><td>Shrink the conversation</td><td><code>/compact</code></td><td>Keep the gist, free up space</td></tr>
+<tr><td>Resume old session</td><td><code>/resume</code></td><td>Continue earlier work</td></tr>
+<tr><td>Switch model</td><td><code>/model</code></td><td>Smarter vs faster</td></tr>
+<tr><td>Create project notes file</td><td><code>/init</code></td><td>Generates CLAUDE.md</td></tr>
+</table>
+<h3>Permission prompts — what to click</h3>
+<p>Claude asks before editing files or running commands. <b>Read what it wants to do.</b> Allow if it makes sense; decline and explain if not. “Always allow” is OK for safe, repeated things like running tests — never for commands you don't understand.</p>
+<h3>CLAUDE.md — Claude's permanent notes about your project</h3>
+<p>A text file in your project that Claude reads at the start of every session. Put things you'd otherwise repeat each time.</p>
+<pre id="claudemd"><button class="copy" onclick="copyEl('claudemd')">Copy</button># Project notes
+- This project ingests SharePoint files using Microsoft Graph (Python).
+- Run tests with: pytest -q
+- Never commit .env files or secrets.
+- Use type hints and keep functions under 40 lines.
+- Ask me before adding new dependencies.</pre>
+<h3>Extras you'll meet later</h3>
+<details><summary>Subagents</summary>Helper Claudes that do a side-job (e.g. “search the whole repo for X”) in their own clean context and report back only the answer. Keeps your main chat tidy.</details>
+<details><summary>Skills</summary>Saved instructions for a repeatable task (e.g. code review). Invoke by typing <code>/skill-name</code>.</details>
+<details><summary>Hooks</summary>Automatic actions triggered by events (e.g. “run the formatter after every edit”). Configured in settings — advanced.</details>
+<details><summary>MCP servers</summary>Plug-ins that connect Claude to outside tools (databases, ticketing, docs).</details>
+<details><summary>Memory</summary>Claude can save lasting preferences/notes between sessions. You can ask: “Remember that I prefer short answers.”</details>
+<button class="primary" onclick="done('s7')">Mark done ✓</button>
+</section>
+
+<!-- 8 -->
+<section id="s8" data-title="8. Safe coding workflow">
+<h2>8. The 4-step workflow for any real task</h2>
+<p class="lead">Explore → Plan → Do → Verify. Skipping the first two is the #1 beginner mistake.</p>
+<svg viewBox="0 0 800 120" width="100%">
+  <g text-anchor="middle" font-size="14">
+  <rect class="b" x="5" y="25" width="170" height="70" rx="10"/><text x="90" y="55" font-weight="700">1 Explore</text><text x="90" y="75" font-size="12">“Read X, explain it”</text>
+  <rect class="b" x="215" y="25" width="170" height="70" rx="10"/><text x="300" y="55" font-weight="700">2 Plan</text><text x="300" y="75" font-size="12">“Propose steps, don't edit”</text>
+  <rect class="b" x="425" y="25" width="170" height="70" rx="10"/><text x="510" y="55" font-weight="700">3 Do</text><text x="510" y="75" font-size="12">“Implement step 1”</text>
+  <rect class="g" x="635" y="25" width="160" height="70" rx="10"/><text x="715" y="55" font-weight="700">4 Verify</text><text x="715" y="75" font-size="12">“Run tests, show diff”</text>
+  <line x1="175" y1="60" x2="213" y2="60"/><line x1="385" y1="60" x2="423" y2="60"/><line x1="595" y1="60" x2="633" y2="60"/>
+  </g></svg>
+<h3>Example — adding a feature</h3>
+<div class="tabs" id="wf-tabs"></div>
+<pre id="wf-view"></pre>
+<div class="callout warn"><b>Safety net:</b> use Git. Commit before big changes so you can always undo (<code>git status</code>, <code>git diff</code>, <code>git restore</code>). Ask Claude: “Show me the diff before I commit.”</div>
+<button class="primary" onclick="done('s8')">Mark done ✓</button>
+</section>
+
+<!-- 9 -->
+<section id="s9" data-title="9. Trust & verify">
+<h2>9. Trust, but verify</h2>
+<p class="lead">Claude is a strong assistant, not an oracle.</p>
+<div class="row">
+<div class="box"><h4>Verify more when…</h4>It gives exact numbers, dates, quotes, links, or citations · it names a function/library you don't recognise · stakes are high (money, legal, security, production)</div>
+<div class="box"><h4>Cheap ways to verify</h4>• Ask: “How sure are you? What could be wrong?”<br>• Ask for sources, then open them<br>• Run the code / tests<br>• Start a new chat and ask Claude to review the answer critically</div>
+</div>
+<h3>Spot the problem</h3>
+<div id="q-spot" class="q"></div>
+<h3>Anti-hallucination prompt (copy it)</h3>
+<pre id="antihal"><button class="copy" onclick="copyEl('antihal')">Copy</button>Answer only from the document I pasted. If the answer isn't there, say "Not in the document" instead of guessing. Quote the exact sentence you used.</pre>
+<button class="primary" onclick="done('s9')">Mark done ✓</button>
+</section>
+
+<!-- 10 -->
+<section id="s10" data-title="10. Privacy & safety">
+<h2>10. Privacy &amp; safety</h2>
+<p class="lead">Quick checklist before you paste or approve anything.</p>
+<div id="safety"></div>
+<div class="callout warn">Follow your company's AI policy. If unsure whether data may be shared, ask your manager/security team first.</div>
+<button class="primary" onclick="done('s10')">Mark done ✓</button>
+</section>
+
+<!-- 11 -->
+<section id="s11" data-title="11. Troubleshooting">
+<h2>11. “Claude isn't giving me what I want” — fix-it finder</h2>
+<p class="lead">Pick your symptom.</p>
+<div class="tabs" id="tr-tabs"></div>
+<div id="tr-view" class="callout good"></div>
+<button class="primary" onclick="done('s11')">Mark done ✓</button>
+</section>
+
+<!-- 12 -->
+<section id="s12" data-title="12. Quiz">
+<h2>12. Final quiz</h2>
+<div id="quiz"></div>
+<div id="quiz-score" style="font-weight:700;margin:10px 0"></div>
+<button class="primary" onclick="done('s12')">Mark done ✓</button>
+</section>
+
+<!-- 13 -->
+<section id="s13" data-title="13. Cheat sheet & templates">
+<h2>13. Cheat sheet &amp; copy-paste templates</h2>
+<h3>10 habits of efficient Claude users</h3>
+<ol>
+<li>State the <b>goal</b> and who it's for.</li><li>Give <b>context</b> — paste the relevant text/files.</li><li>Say what <b>not</b> to do.</li><li>Specify the <b>output format</b> and length.</li><li><b>Show an example</b> of what good looks like.</li><li>Ask for a <b>plan first</b> on anything non-trivial.</li><li><b>Iterate</b> with specific feedback.</li><li><b>Verify</b> facts, run the code.</li><li><b>One task per chat</b>; <code>/clear</code> between tasks.</li><li>Keep <b>secrets</b> out; use Git as an undo button.</li></ol>
+<h3>Templates</h3>
+<div class="tabs" id="tp-tabs"></div>
+<pre id="tp-view"></pre>
+<button class="primary" onclick="done('s13')">Mark done ✓</button>
+<p style="color:var(--mute);font-size:13px;margin-top:20px">Features and shortcuts evolve — type <code>/help</code> in Claude Code or check the official docs at docs.claude.com for the latest.</p>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+function toggleTheme(){const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark';localStorage.setItem('theme',d.dataset.theme||'')}
+document.documentElement.dataset.theme=localStorage.getItem('theme')||'';
+function copyEl(id){const el=$(id);const t=el.innerText.replace(/^Copy\n?/,'');navigator.clipboard.writeText(t.trim());const b=el.querySelector('.copy');if(b){b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1200)}}
+
+/* nav + progress */
+const secs=[...document.querySelectorAll('section')];
+const nav=$('nav');
+secs.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.dataset.for=s.id;a.innerHTML=s.dataset.title+'<span class="tick"></span>';nav.appendChild(a)});
+let doneSet=new Set(JSON.parse(localStorage.getItem('done')||'[]'));
+function renderProg(){nav.querySelectorAll('a').forEach(a=>a.querySelector('.tick').textContent=doneSet.has(a.dataset.for)?'✓':'');const p=Math.round(doneSet.size/secs.length*100);$('pct').textContent=p;$('barfill').style.width=p+'%'}
+function done(id){doneSet.add(id);localStorage.setItem('done',JSON.stringify([...doneSet]));renderProg()}
+renderProg();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.for===e.target.id))}}),{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>io.observe(s));
+
+/* generic multiple choice */
+function mc(container,items){const c=$(container);items.forEach(it=>{const d=document.createElement('div');d.className='q';d.innerHTML='<b>'+it.q+'</b>';const fb=document.createElement('div');fb.style.fontSize='14px';
+ it.o.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{[...d.querySelectorAll('button')].forEach(x=>x.className='');b.className=i===it.a?'ok':'no';fb.innerHTML=(i===it.a?'✅ ':'❌ ')+it.e;mc.score&&mc.score(container,it,i===it.a)};d.appendChild(b)});d.appendChild(fb);c.appendChild(d)})}
+
+mc('q-suit',[{q:'Which task is a GOOD fit for Claude?',o:['Quoting the exact revenue of a company last week from memory','Summarising a 10-page report you paste in','Knowing what is on your laptop screen without being shown'],a:1,e:'Claude shines at working with text you give it. It cannot see your screen and may misremember exact facts.'}]);
+mc('q-spot',[{q:'Claude says: “Use pandas.read_sharepoint() to load the file.” You have never seen that function. What do you do?',o:['Use it — Claude is confident','Check the official docs or ask “Does this function really exist? Show me the docs link.”','Ask Claude the same thing again until it agrees'],a:1,e:'Invented function names are a classic hallucination. Verify against official docs or by running the code.'},
+{q:'The summary from Claude mentions a figure that is NOT in your document. Best reaction?',o:['Ask it to cite the exact sentence for every figure','Ignore it, summaries are approximate','Tell it to be more confident'],a:0,e:'Requiring quotes forces Claude to ground each claim in the source.'}]);
+
+/* prompt builder */
+function pbUpd(){const g=$('pb-goal').value.trim(),c=$('pb-ctx').value.trim(),k=$('pb-con').value.trim(),f=$('pb-fmt').value.trim(),e=$('pb-ex').value.trim();
+ let t='';if(g)t+=g+'.\n';if(c)t+='\nContext: '+c+'\n';if(k)t+='\nConstraints: '+k+'\n';if(f)t+='\nFormat: '+f+'\n';if(e)t+='\nExample of the style I want: '+e+'\n';
+ $('pb-txt').textContent=t||'Your prompt will appear here…';
+ const n=[g,c,k,f,e].filter(Boolean).length;$('pb-score').textContent='Completeness: '+n+'/5 '+['— start with a goal','— add context!','— add constraints','— good','— great','— excellent ✨'][n]}
+['pb-goal','pb-ctx','pb-con','pb-fmt','pb-ex'].forEach(i=>$(i).addEventListener('input',pbUpd));
+function pbFill(){$('pb-goal').value=$('pb-goal').placeholder;$('pb-ctx').value=$('pb-ctx').placeholder;$('pb-con').value=$('pb-con').placeholder;$('pb-fmt').value=$('pb-fmt').placeholder;$('pb-ex').value=$('pb-ex').placeholder;pbUpd()}pbUpd();
+
+/* tabs helper */
+function tabs(id,view,data,render){const t=$(id);data.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d.name;b.onclick=()=>{[...t.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');render(d,$(view))};t.appendChild(b);if(i===0)b.click()})}
+
+tabs('bg-tabs','bg-view',[
+{name:'Email',bad:'Write an email about the delay.',good:'Write a 100-word email to my manager (Sam) explaining that Project X will slip by 3 days because vendor data arrived late. Tone: calm, solution-focused. End by proposing a new date of Friday 12th. Include a subject line.',why:'Who, how long, why, tone, and what to end with.'},
+{name:'Code',bad:'Fix my code.',good:'My Python function in @main.py throws KeyError: \'id\' on line 42 when the API returns an empty list. Expected: return [] instead. Please explain the cause first, then fix it without changing the function signature.',why:'Error message, location, expected result, and a boundary.'},
+{name:'Summary',bad:'Summarise this.',good:'Summarise the report below for a busy executive. Give: 3 key findings (1 line each), 1 biggest risk, and 1 recommended action. Skip methodology.\n\n[paste report]',why:'Audience, structure, and what to skip.'},
+{name:'Learning',bad:'Explain APIs.',good:'Explain what an API is to someone who has never programmed. Use a restaurant analogy, max 150 words, then give one tiny real-world example (checking the weather on a phone).',why:'Audience level, analogy, length, example.'}],
+(d,v)=>{v.innerHTML=`<div class="box bad"><h4>❌ Vague</h4>${esc(d.bad)}</div><div class="box good"><h4>✅ Specific</h4>${esc(d.good).replace(/\n/g,'<br>')}</div><div style="flex-basis:100%;color:var(--mute);font-size:14px">Why it works: ${d.why}</div>`});
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+
+/* techniques */
+tabs('tech-tabs','tech-view',[
+{name:'Give a role',p:'You are a patient maths tutor for 12-year-olds. Explain fractions using pizza.',n:'Sets tone, vocabulary and depth.'},
+{name:'Show examples',p:'Convert names to “Last, First”.\nExample: Ada Lovelace → Lovelace, Ada\nExample: Alan Turing → Turing, Alan\nNow convert: Grace Hopper, Linus Torvalds',n:'Examples beat long descriptions for formats and styles.'},
+{name:'Ask Claude to ask you',p:'I want to plan a data migration. Before suggesting anything, ask me up to 5 questions you need answered.',n:'Closes gaps you didn\'t know you had. Great when you are unsure what to include.'},
+{name:'Think step by step',p:'Work through this problem step by step, then give the final answer on its own line: A train leaves at 9:40 and arrives at 13:15. How long is the journey?',n:'Improves accuracy on maths, logic and multi-step decisions.'},
+{name:'Request a format',p:'Compare Excel, Power BI and Tableau for a team of 5 beginners. Output a table with columns: Cost, Learning curve, Best for. Then one-sentence recommendation.',n:'Tables, bullets, JSON, word limits — just ask.'},
+{name:'Use delimiters',p:'Summarise the text between <doc> tags in 3 bullets.\n<doc>\n…your pasted text…\n</doc>',n:'Tags separate your instructions from the material, avoiding confusion.'},
+{name:'Split big tasks',p:'Step 1 only: list the sections this 20-page report needs. Don\'t write anything yet.',n:'Do big jobs in stages and approve each stage.'},
+{name:'Ask for critique',p:'Here is my plan. Act as a sceptical reviewer: list the 5 biggest weaknesses and how to fix each.',n:'Claude tends to be agreeable; explicitly invite pushback.'}],
+(d,v)=>{v.innerHTML=`<pre>${esc(d.p)}</pre><div class="callout good"><b>Why it works:</b> ${d.n}</div>`});
+
+/* sim chat */
+const sim=[['u','Write a LinkedIn post about our new data platform.'],['c','🚀 Excited to announce our new data platform! It is going to revolutionise how we work... #data #innovation'],['u','Too generic and salesy. Our audience is engineers. Mention it cut report time from 6 hours to 20 minutes. Max 80 words, no emojis, no hashtags.'],['c','We just retired our nightly batch jobs. Our new data platform now builds the finance report in 20 minutes instead of 6 hours. The key change: incremental loads instead of full refreshes. If you are fighting slow pipelines, happy to share what worked.'],['u','Great. Add a closing question to invite comments.'],['c','…happy to share what worked. What is the slowest pipeline you have inherited?']];
+let si=0;
+function simNext(){if(si>=sim.length)return;const[m,t]=sim[si++];const d=document.createElement('div');d.className='msg '+m;d.textContent=t;$('sim-chat').appendChild(d);if(si>=sim.length)$('sim-btn').disabled=true}
+function simReset(){si=0;$('sim-chat').innerHTML='';$('sim-btn').disabled=false;simNext()}simNext();
+
+/* context meter */
+function ctxUpd(){const v=+$('ctx-range').value,f=$('ctx-fill'),m=$('ctx-msg');f.style.width=v+'%';
+ const [c,t]=v<40?['var(--good)','🟢 Plenty of room. Claude is sharp and focused. Keep going.']:v<75?['var(--warn)','🟡 Getting full. Older details may fade. Consider a summary or <code>/compact</code> if you will keep working.']:['var(--bad)','🔴 Crowded desk. Expect slower, less accurate answers and forgotten early instructions. Summarise and start a new chat, or <code>/clear</code>.'];
+ f.style.background=c;m.innerHTML=t}ctxUpd();
+
+/* workflow */
+tabs('wf-tabs','wf-view',[
+{name:'1 Explore',t:'Read @config.py and @sharepoint_ops.py. Explain in plain English how authentication works. Don\'t change anything.'},
+{name:'2 Plan',t:'I want to add retry logic when the SharePoint API returns 429 (too many requests). Propose a step-by-step plan and list which files you\'d touch. Do not edit yet.'},
+{name:'3 Do',t:'Plan approved. Implement step 1 only, then stop and show me the diff.'},
+{name:'4 Verify',t:'Run the tests. If none exist, write a small test that simulates a 429 response and confirm the retry works. Report results honestly, including failures.'}],
+(d,v)=>v.textContent=d.t);
+
+/* safety */
+const safety=[['Never paste passwords, API keys, tokens, or .env contents.','Replace with placeholders like <API_KEY>.'],['Remove personal data (names, emails, IDs) unless your policy allows it.','Use fake sample data when possible.'],['Don\'t share confidential company or client data on non-approved tools.','Use the tools your company has approved.'],['Read permission prompts before clicking Allow.','Be extra careful with delete, install, or network commands.'],['Commit to Git before large AI-made changes.','Easy to undo if something goes wrong.'],['Keep a human in the loop for important decisions.','You are responsible for what you ship.']];
+$('safety').innerHTML=safety.map((s,i)=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" onchange="this.parentNode.style.opacity=this.checked?.55:1" style="margin-top:6px"><span><b>${s[0]}</b><br><small>${s[1]}</small></span></label>`).join('');
+
+/* troubleshooting */
+tabs('tr-tabs','tr-view',[
+{name:'Answer too generic',t:'➜ Add context and constraints: who it\'s for, your situation, examples of what you like. Ask: “What else would you need to know to make this specific?”'},
+{name:'Answer too long',t:'➜ Set a limit: “Max 100 words” or “3 bullets only”. You can also say “Answer first, details only if I ask.”'},
+{name:'Claude misunderstood',t:'➜ Restate the goal in one sentence and say what you did NOT mean. Or ask: “Tell me how you understood my request before answering.”'},
+{name:'Wrong or invented facts',t:'➜ Paste the source and say “only use this”. Ask for quotes. Verify externally. For code: run it.'},
+{name:'Forgets earlier instructions',t:'➜ Chat is probably too long. Summarise, start fresh, and put rules at the top (or in CLAUDE.md for Claude Code).'},
+{name:'Keeps repeating a mistake',t:'➜ Stop correcting in-place. Start a new chat with a better prompt that includes: “Do not do X because Y”.'},
+{name:'Changed too much code',t:'➜ Narrow the scope: “Only modify function foo(). Do not touch anything else.” Review the diff; use Git to restore unwanted changes.'},
+{name:'Too slow / stuck',t:'➜ Press Esc to interrupt, redirect with a smaller task. Try /compact or a new session.'}],
+(d,v)=>v.textContent=d.t);
+
+/* quiz */
+let sc=0,tot=0;const answered=new Set();
+mc.score=(c,it,ok)=>{if(c!=='quiz'||answered.has(it.q))return;answered.add(it.q);tot++;if(ok)sc++;$('quiz-score').textContent=`Score: ${sc}/${tot} of 5 answered`+(tot===5?(sc>=4?' 🎉 Great job!':' — review the sections above and retry!'):'')};
+mc('quiz',[
+{q:'1. Claude does not know about your project files unless…',o:['It guesses','You show them (paste or @file in Claude Code)','You say “please”'],a:1,e:'Claude only knows what is in the context.'},
+{q:'2. You finished task A and want to start unrelated task B. Best move?',o:['Keep chatting in the same session','Start a new chat or /clear','Restart the computer'],a:1,e:'Fresh context avoids confusion from old topics.'},
+{q:'3. Which prompt is best?',o:['Fix it','Make the code better','Function parse() in @utils.py crashes on empty input. Return [] instead; keep the signature.'],a:2,e:'Specific location, symptom, expected behaviour, constraint.'},
+{q:'4. Before Claude edits many files, you should…',o:['Ask for a plan and review it first','Allow everything and hope','Delete the Git history'],a:0,e:'Plan first (Plan mode), then implement in small steps.'},
+{q:'5. Claude gives a confident statistic with no source. You…',o:['Trust it','Ask for the source and verify it','Add it to your report immediately'],a:1,e:'Verify numbers, quotes and citations.'}]);
+
+/* templates */
+tabs('tp-tabs','tp-view',[
+{name:'General task',t:'Goal: …\nContext: …\nConstraints: …\nFormat: …\nExample of what good looks like: …'},
+{name:'Explain code',t:'Explain @file.py to a beginner. Go function by function, in plain English, with a short analogy for the trickiest part. Don\'t change anything.'},
+{name:'Bug fix',t:'Bug: [what happens]\nExpected: [what should happen]\nError message: [paste]\nWhere: @file.py (around line N)\nExplain the root cause first, then propose the smallest fix. Don\'t refactor.'},
+{name:'Code review',t:'Review @file.py as a strict senior engineer. List issues by severity (high/medium/low) with line numbers and a suggested fix for each. Do not edit the file.'},
+{name:'Write tests',t:'Write pytest tests for @module.py. Cover normal cases, empty input and error cases. Follow the style of existing tests. Then run them and show results.'},
+{name:'Summarise doc',t:'Summarise the text in <doc> tags for [audience]. Give 3 key points, 1 risk, 1 next action. Only use the document; say “not stated” if missing.\n<doc>\n…\n</doc>'},
+{name:'Learn a topic',t:'Teach me [topic] from zero. Assume no background. Use simple words, one analogy, then 3 quiz questions. Wait for my answers before explaining more.'}],
+(d,v)=>{v.innerHTML='<button class="copy" onclick="copyEl(\'tp-view\')">Copy</button>'+esc(d.t).replace(/\n/g,'<br>')});
+</script>
+</body>
+</html>
